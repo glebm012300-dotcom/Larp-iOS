@@ -5,10 +5,16 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Patch embedded dylib signing
+        run: |
+          if [ -f "lara.xcodeproj/project.pbxproj" ]; then
+            sed -i '' 's/codesign --force/echo "skip codesign"/g' lara.xcodeproj/project.pbxproj
+          fi
 
       - name: Build .app
         run: |
@@ -17,10 +23,12 @@ jobs:
             -scheme lara \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES
 
       - name: Package IPA
         run: |

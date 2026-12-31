@@ -12,16 +12,9 @@ jobs:
 
       - name: Select latest Xcode
         run: |
-          ls -d /Applications/Xcode*.app
           LATEST_XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
           sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
           xcodebuild -version
-
-      - name: Patch embedded dylib signing
-        run: |
-          if [ -f "lara.xcodeproj/project.pbxproj" ]; then
-            sed -i '' 's/codesign --force/echo "skip codesign"/g' lara.xcodeproj/project.pbxproj
-          fi
 
       - name: Build .app
         run: |
